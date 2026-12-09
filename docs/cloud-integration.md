@@ -1,5 +1,19 @@
 # From local example to a Snowflake / Fabric deployment
 
+## Regional motivation
+
+The motivating case has replica files in Central US and consumers in North Central
+US. For Iceberg virtualization through OneLake shortcuts, Microsoft documents that
+the shortcut and its OneLake target must be in the same region. Copying the required
+files into the consumer region and publishing relocated Iceberg metadata provides
+a local target without moving the existing consumer workspaces. This is a proposed
+architecture for that specific restriction, not a universal shortcut limitation or
+a guarantee of downstream reliability.
+
+Reference: [Microsoft platform limitations](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables#availability-and-platform-limitations), checked December 9, 2026.
+
+## Cloud deployment boundary
+
 The proposed cloud flow is Snowflake secondary completion -> authoritative Iceberg
 metadata pin -> immutable file copy to local OneLake -> official Iceberg metadata
 commit/publication -> Fabric shortcut conversion -> independent downstream validation.

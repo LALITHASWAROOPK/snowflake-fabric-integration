@@ -10,6 +10,36 @@ The local flow is tested; remote authentication, OneLake publication and Fabric
 shortcut conversion need separately validated adapters. No production timings or
 cost savings are claimed.
 
+## Why this approach?
+
+This design was motivated by a regional constraint: a Snowflake replica can place
+Iceberg files in one OneLake region while the Fabric workspaces consuming them
+remain in another. Microsoft currently documents a same-region requirement for
+**OneLake shortcuts using Iceberg table-format virtualization**. This is a specific
+limitation of that feature, not a claim that every Fabric shortcut is restricted
+to one region.
+
+The proposed approach copies the required files from the replica location into
+OneLake storage in the consumer's region, then publishes Iceberg metadata whose
+file references resolve to those local copies. A Fabric shortcut can point to that
+local Iceberg folder and let Fabric generate the virtual Delta representation.
+The original source and existing consumer workspaces do not need to move.
+
+For example: **Snowflake replica in Azure Central US -> copy changed files into
+OneLake in North Central US -> publish local Iceberg metadata -> same-region Fabric
+shortcuts.** The Parquet data is copied; its file references must be relocated
+through Iceberg APIs. Copying metadata files unchanged would still reference the
+original storage location.
+
+This repository demonstrates the copy-and-publish mechanics locally. It does not
+claim to have validated cross-region cloud transport or Fabric conversion itself,
+and localizing the files does not guarantee freedom from other conversion or
+reader issues. Copying also introduces storage, transfer and orchestration costs.
+
+See Microsoft's [availability and platform limitations](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables#availability-and-platform-limitations),
+checked December 9, 2026. Recheck the restriction before adopting this workaround;
+Microsoft describes it as temporary.
+
 ```mermaid
 flowchart LR
     A[Explicit source Iceberg metadata pin] --> B[Scan current active files]
