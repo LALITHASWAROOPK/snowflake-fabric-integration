@@ -1,6 +1,6 @@
 # Snowflake meets Microsoft Fabric: an Iceberg integration reference
 
-**Private review draft.** A small, independently written example of copying immutable
+A small, independently written example of copying immutable
 Parquet files and publishing destination Iceberg metadata with official Apache
 PyIceberg APIs. It contains synthetic data only and no organization-specific code,
 configuration, identities or credentials.
@@ -106,8 +106,9 @@ and [publication review](docs/publication-review.md).
 - [Iceberg snapshot updates](https://py.iceberg.apache.org/reference/pyiceberg/table/update/snapshot/)
 - [Fabric Iceberg interoperability and limitations](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables)
 
-## Release status
+## License and scope
 
-Prepared for private review. An open-source license and public release require
-owner approval. This is an educational reference, with no vendor affiliation or
-support guarantee. Do not use it to mutate an existing production table.
+Licensed under the [MIT License](LICENSE). Dependencies retain their own licenses.
+This is an educational reference, with no vendor affiliation or support guarantee.
+Do not use it to mutate an existing production table. Cloud adapters and end-to-end
+Snowflake/Fabric validation are outside the tested local example.
